@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Examen de Manejo — Chiapas 2026</title>
+<style>
+/* ========== VARIABLES & RESET ========== */
+:root {
+  --green: #006847;
+  --green-light: #e8f5e9;
+  --red: #CE1126;
+  --red-light: #fdecea;
+  --white: #ffffff;
+  --gray-50: #fafafa;
+  --gray-100: #f5f5f5;
+  --gray-200: #eeeeee;
+  --gray-300: #e0e0e0;
+  --gray-600: #757575;
+  --gray-800: #424242;
+  --gray-900: #212121;
+  --gold: #C4A846;
+  --blue: #1565c0;
+  --blue-light: #e3f2fd;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: all 0.3s ease;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--gray-100);
+  color: var(--gray-900);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ========== HEADER ========== */
+.header {
+  background: linear-gradient(135deg, var(--green) 0%, #004d34 100%);
+  color: var(--white);
+  padding: 16px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.5px; }
+.header p { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+
+/* ========== CONTAINER ========== */
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+/* ========== SCREEN (start, quiz, results) ========== */
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== START SCREEN ========== */
+.hero {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.hero-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+.hero h2 { font-size: 1.5rem; color: var(--green); margin-bottom: 8px; }
+.hero p { color: var(--gray-600); font-size: 0.95rem; max-width: 500px; margin: 0 auto 20px; }
+
+.disclaimer {
+  background: #fff8e1;
+  border-left: 4px solid var(--gold);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: #5d4037;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.mode-card {
+  background: var(--white);
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mode-card:hover { border-color: var(--green); box-shadow: var(--shadow); transform: translateY(-2px); }
+.mode-card .mode-icon { font-size: 2rem; flex-shrink: 0; }
+.mode-card h3 { font-size: 1rem; color: var(--gray-900); margin-bottom: 4px; }
+.mode-card p { font-size: 0.82rem; color: var(--gray-600); }
+.mode-card .badge {
+  display: inline-block;
+  background: var(--green-light);
+  color: var(--green);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* ========== QUIZ SCREEN ========== */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.quiz-header .cat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: var(--white);
+}
+.cat-examen { background: var(--green); }
+.cat-simbologia { background: var(--blue); }
+.cat-ley { background: var(--red); }
+
+.quiz-header .counter {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+  font-weight: 600;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--gray-200);
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), #43a047);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.question-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 16px;
+  animation: fadeIn 0.35s ease;
+}
+.question-card .q-number {
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.question-card .q-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+.question-card .q-signal {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.options { display: grid; gap: 10px; margin-bottom: 16px; }
+
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--gray-50);
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 0.93rem;
+  color: var(--gray-800);
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  line-height: 1.4;
+}
+.option-btn:hover:not(.disabled) { border-color: var(--green); background: var(--green-light); }
+
+.option-btn .opt-letter {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--gray-800);
+  transition: var(--transition);
+}
+.option-btn:hover:not(.disabled) .opt-letter { background: var(--green); color: var(--white); }
+
+.option-btn.correct {
+  border-color: #2e7d32;
+  background: #e8f5e9;
+}
+.option-btn.correct .opt-letter {
+  background: #2e7d32;
+  color: var(--white);
+}
+.option-btn.wrong {
+  border-color: var(--red);
+  background: var(--red-light);
+}
+.option-btn.wrong .opt-letter {
+  background: var(--red);
+  color: var(--white);
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled:hover { border-color: var(--gray-200); background: var(--gray-50); }
+.option-btn.disabled:hover .opt-letter { background: var(--gray-200); color: var(--gray-800); }
+.option-btn.correct.disabled, .option-btn.wrong.disabled { opacity: 1; }
+.option-btn.correct.disabled:hover { border-color: #2e7d32; background: #e8f5e9; }
+.option-btn.correct.disabled:hover .opt-letter { background: #2e7d32; color: var(--white); }
+.option-btn.wrong.disabled:hover { border-color: var(--red); background: var(--red-light); }
+.option-btn.wrong.disabled:hover .opt-letter { background: var(--red); color: var(--white); }
+
+.explanation {
+  display: none;
+  background: var(--blue-light);
+  border-left: 4px solid var(--blue);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: #1a237e;
+  margin-top: 12px;
+  animation: fadeIn 0.3s ease;
+}
+.explanation.show { display: block; }
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.93rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--green);
+  color: var(--white);
+}
+.btn-primary:hover { background: #004d34; }
+.btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; }
+.btn-secondary {
+  background: var(--gray-200);
+  color: var(--gray-800);
+}
+.btn-secondary:hover { background: var(--gray-300); }
+.btn-danger {
+  background: var(--red);
+  color: var(--white);
+}
+.btn-danger:hover { background: #a10e1f; }
+
+/* ========== RESULTS SCREEN ========== */
+.results-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 32px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.results-card .score-circle {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 2.2rem;
+  color: var(--white);
+  position: relative;
+}
+.score-circle.pass { background: linear-gradient(135deg, #2e7d32, #43a047); }
+.score-circle.fail { background: linear-gradient(135deg, #c62828, var(--red)); }
+.score-circle .score-label { font-size: 0.75rem; font-weight: 400; opacity: 0.9; }
+
+.results-card h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.results-card .result-msg { color: var(--gray-600); margin-bottom: 20px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-box {
+  background: var(--gray-50);
+  border-radius: var(--radius-sm);
+  padding: 14px 8px;
+}
+.stat-box .stat-num { font-size: 1.4rem; font-weight: 700; }
+.stat-box .stat-lbl { font-size: 0.72rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-correct .stat-num { color: #2e7d32; }
+.stat-wrong .stat-num { color: var(--red); }
+.stat-total .stat-num { color: var(--blue); }
+
+.breakdown { margin-bottom: 24px; text-align: left; }
+.breakdown h3 { font-size: 0.9rem; margin-bottom: 10px; color: var(--gray-800); }
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+.breakdown-row .br-label { flex: 1; }
+.breakdown-row .br-bar {
+  flex: 2;
+  height: 8px;
+  background: var(--gray-200);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.breakdown-row .br-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.breakdown-row .br-pct { width: 40px; text-align: right; font-weight: 600; }
+
+.result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ========== REVIEW SECTION ========== */
+.review-section { margin-top: 20px; }
+.review-section h3 { font-size: 1rem; margin-bottom: 12px; text-align: center; }
+.review-item {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid;
+}
+.review-item.ri-correct { border-left-color: #2e7d32; }
+.review-item.ri-wrong { border-left-color: var(--red); }
+.review-item .ri-q { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+.review-item .ri-answer { font-size: 0.82rem; color: var(--gray-600); }
+.review-item .ri-answer span { font-weight: 600; }
+.ri-correct-text { color: #2e7d32 !important; }
+.ri-wrong-text { color: var(--red) !important; }
+
+/* ========== TIMER ========== */
+.timer {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.timer.warning { color: var(--red); }
+
+/* ========== SVG SIGNALS ========== */
+.signal-svg { display: inline-block; }
+
+/* ========== RESPONSIVE ========== */
+@media (min-width: 500px) {
+  .mode-grid { grid-template-columns: 1fr 1fr; }
+  .mode-card.full-width { grid-column: 1 / -1; }
+}
+@media (max-width: 400px) {
+  .header h1 { font-size: 1.1rem; }
+  .question-card { padding: 18px 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+/* ========== SCROLL TO TOP ========== */
+.scroll-indicator {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  margin-top: 40px;
+  padding-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🚗 Simulador Examen de Manejo</h1>
+  <p>Estado de Chiapas — 2026</p>
+</div>
+
+<div class="container">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <div id="startScreen" class="screen active">
+    <div class="hero">
+      <div class="hero-icon">🪪</div>
+      <h2>Prepárate para tu examen</h2>
+      <p>Practica con preguntas basadas en el Reglamento de Tránsito, la simbología vial mexicana y la Ley de Movilidad y Seguridad Vial aplicable en Chiapas.</p>
+    </div>
+
+    <div class="disclaimer">
+      <strong>⚠️ Aviso:</strong> Este es un simulador de práctica con fines educativos. Las preguntas están basadas en la normatividad federal (Ley General de Movilidad y Seguridad Vial, NOM-034-SCT2/SEDATU-2022) y reglamentos de tránsito aplicables en el estado de Chiapas. No es un examen oficial.
+    </div>
+
+    <div class="mode-grid">
+      <div class="mode-card full-width" onclick="startQuiz('all')">
+        <div class="mode-icon">📝</div>
+        <div>
+          <h3>Examen Completo</h3>
+          <p>Todas las categorías mezcladas</p>
+          <span class="badge">60 preguntas</span>
+        </div>
+      </div>
+      <div class="mode-card" onclick="startQuiz('examen')">
+        <div class="mode-icon">🚦</div>
+        <div>
+          <h3>Reglas de Tránsito</h3>
+          <p>Conducción, seguridad y primeros auxilios</p>
+          <span class="badge">20 preguntas</span>
+        </div>
+      </div>
+      <div class="mode-card" onclick="startQuiz('simbologia')">
+        <div class="mode-icon">🔶</div>
+        <div>
+          <h3>Simbología Vial</h3>
+          <p>Señales regulatorias, preventivas e informativas</p>
+          <span class="badge">20 preguntas</span>
+        </div>
+      </div>
+      <div class="mode-card" onclick="startQuiz('ley')">
+        <div class="mode-icon">⚖️</div>
+        <div>
+          <h3>Ley de Movilidad</h3>
+          <p>Ley General de Movilidad y Seguridad Vial</p>
+          <span class="badge">20 preguntas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-header">
+      <span id="catLabel" class="cat-label cat-examen">Reglas de Tránsito</span>
+      <div class="timer" id="timer">⏱ <span id="timerDisplay">00:00</span></div>
+      <span id="counter" class="counter">1 / 20</span>
+    </div>
+    <div class="progress-bar"><div class="fill" id="progressFill" style="width: 0%"></div></div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">Pregunta 1</div>
+      <div class="q-text" id="qText">Cargando pregunta...</div>
+      <div class="q-signal" id="qSignal"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" id="btnPrev" onclick="prevQuestion()">← Anterior</button>
+      <button class="btn btn-danger" onclick="confirmQuit()" style="font-size:0.8rem;padding:10px 14px;">Salir</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ==================== RESULTS SCREEN ==================== -->
+  <div id="resultsScreen" class="screen">
+    <div class="results-card">
+      <div class="score-circle pass" id="scoreCircle">
+        <span id="scorePercent">85%</span>
+        <span class="score-label">Aciertos</span>
+      </div>
+      <h2 id="resultTitle">¡Buen trabajo!</h2>
+      <p class="result-msg" id="resultMsg">Has aprobado el simulador</p>
+
+      <div class="stats-grid">
+        <div class="stat-box stat-correct">
+          <div class="stat-num" id="statCorrect">0</div>
+          <div class="stat-lbl">Correctas</div>
+        </div>
+        <div class="stat-box stat-wrong">
+          <div class="stat-num" id="statWrong">0</div>
+          <div class="stat-lbl">Incorrectas</div>
+        </div>
+        <div class="stat-box stat-total">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-lbl">Total</div>
+        </div>
+      </div>
+
+      <div class="breakdown" id="breakdown">
+        <h3>Desglose por categoría</h3>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary" onclick="startQuiz(lastMode)">🔄 Reintentar</button>
+        <button class="btn btn-secondary" onclick="showScreen('startScreen')">🏠 Inicio</button>
+      </div>
+    </div>
+
+    <div class="review-section" id="reviewSection">
+      <h3>📋 Revisión de respuestas</h3>
+    </div>
+  </div>
+
+</div>
+
+<div class="scroll-indicator">Simulador Examen de Manejo — Chiapas 2026 — Versión de práctica</div>
+
+<script>
+// ================================================================
+// SVG SIGNAL GENERATORS
+// ================================================================
+const SVG = {
+  // Octágono rojo — ALTO (SR-6)
+  alto: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <polygon points="30,5 70,5 95,30 95,70 70,95 30,95 5,70 5,30" fill="#CE1126" stroke="#fff" stroke-width="3"/>
+    <text x="50" y="58" text-anchor="middle" font-size="22" font-weight="bold" fill="white" font-family="sans-serif">ALTO</text>
+  </svg>`,
+
+  // Triángulo invertido — CEDA EL PASO (SR-7)
+  ceda: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <polygon points="50,90 5,10 95,10" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <text x="50" y="46" text-anchor="middle" font-size="11" font-weight="bold" fill="#CE1126" font-family="sans-serif">CEDA EL</text>
+    <text x="50" y="62" text-anchor="middle" font-size="11" font-weight="bold" fill="#CE1126" font-family="sans-serif">PASO</text>
+  </svg>`,
+
+  // Círculo blanco borde rojo con número — LÍMITE DE VELOCIDAD (SR-9)
+  velocidad: (num) => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <text x="50" y="42" text-anchor="middle" font-size="11" fill="#333" font-family="sans-serif">LÍMITE</text>
+    <text x="50" y="68" text-anchor="middle" font-size="28" font-weight="bold" fill="#333" font-family="sans-serif">${num}</text>
+    <text x="50" y="85" text-anchor="middle" font-size="9" fill="#333" font-family="sans-serif">km/h</text>
+  </svg>`,
+
+  // Círculo blanco borde rojo con línea diagonal — NO ESTACIONARSE (SR-22)
+  noEstacionar: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <text x="50" y="46" text-anchor="middle" font-size="10" fill="#333" font-weight="bold" font-family="sans-serif">NO</text>
+    <text x="50" y="62" text-anchor="middle" font-size="8" fill="#333" font-family="sans-serif">ESTACIONARSE</text>
+    <line x1="18" y1="18" x2="82" y2="82" stroke="#CE1126" stroke-width="6"/>
+  </svg>`,
+
+  // Círculo borde rojo con E y diagonal — PROHIBIDO ESTACIONAR variante
+  noParar: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <line x1="18" y1="18" x2="82" y2="82" stroke="#CE1126" stroke-width="6"/>
+    <line x1="18" y1="82" x2="82" y2="18" stroke="#CE1126" stroke-width="6"/>
+  </svg>`,
+
+  // Flecha un sentido (SR-37)
+  unSentido: () => `<svg class="signal-svg" width="100" height="50" viewBox="0 0 140 60">
+    <rect x="2" y="2" width="136" height="56" rx="6" fill="#333" stroke="white" stroke-width="3"/>
+    <polygon points="100,10 130,30 100,50" fill="white"/>
+    <rect x="20" y="24" width="80" height="12" fill="white"/>
+  </svg>`,
+
+  // Prohibido el paso (SR-26)
+  noEntry: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="#CE1126" stroke="white" stroke-width="3"/>
+    <rect x="15" y="40" width="70" height="20" rx="3" fill="white"/>
+  </svg>`,
+
+  // Vuelta prohibida (SR-25)
+  noUTurn: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <path d="M 40 70 L 40 40 Q 40 25 55 25 Q 70 25 70 40 L 70 45 L 62 38 M 70 45 L 78 38" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="18" y1="18" x2="82" y2="82" stroke="#CE1126" stroke-width="6"/>
+  </svg>`,
+
+  // No rebasar (SR-18A2)
+  noRebasar: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <rect x="22" y="35" width="14" height="30" rx="3" fill="#CE1126"/>
+    <rect x="42" y="35" width="14" height="30" rx="3" fill="#333"/>
+    <line x1="18" y1="18" x2="82" y2="82" stroke="#CE1126" stroke-width="6"/>
+  </svg>`,
+
+  // Cinturón de seguridad obligatorio (SR-34)
+  cinturon: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="#1565c0" stroke="white" stroke-width="3"/>
+    <circle cx="50" cy="32" r="8" fill="white"/>
+    <path d="M 38 45 L 50 75 L 62 45 Z" fill="none" stroke="white" stroke-width="4"/>
+    <line x1="35" y1="55" x2="65" y2="55" stroke="white" stroke-width="4"/>
+  </svg>`,
+
+  // Curva peligrosa — preventiva amarillo rombo (SP-6)
+  curvaPeligrosa: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="4" transform="rotate(45 50 50)" fill="#FFD600" stroke="#333" stroke-width="2"/>
+    <path d="M 30 65 Q 45 30 60 50 Q 75 70 75 40" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+
+  // Cruce de peatones — preventiva (SP-32)
+  crucePeatones: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="4" transform="rotate(45 50 50)" fill="#FFD600" stroke="#333" stroke-width="2"/>
+    <circle cx="50" cy="30" r="6" fill="#333"/>
+    <line x1="50" y1="36" x2="50" y2="58" stroke="#333" stroke-width="4"/>
+    <line x1="50" y1="58" x2="38" y2="75" stroke="#333" stroke-width="4"/>
+    <line x1="50" y1="58" x2="62" y2="75" stroke="#333" stroke-width="4"/>
+    <line x1="35" y1="45" x2="65" y2="45" stroke="#333" stroke-width="4"/>
+  </svg>`,
+
+  // Zona escolar (SP-33)
+  zonaEscolar: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <polygon points="50,5 95,75 5,75" fill="#FFD600" stroke="#333" stroke-width="2"/>
+    <circle cx="42" cy="38" r="5" fill="#333"/>
+    <line x1="42" y1="43" x2="42" y2="55" stroke="#333" stroke-width="3"/>
+    <line x1="42" y1="55" x2="36" y2="67" stroke="#333" stroke-width="3"/>
+    <line x1="42" y1="55" x2="48" y2="67" stroke="#333" stroke-width="3"/>
+    <circle cx="58" cy="40" r="4" fill="#333"/>
+    <line x1="58" y1="44" x2="58" y2="55" stroke="#333" stroke-width="3"/>
+    <line x1="58" y1="55" x2="53" y2="65" stroke="#333" stroke-width="3"/>
+    <line x1="58" y1="55" x2="63" y2="65" stroke="#333" stroke-width="3"/>
+  </svg>`,
+
+  // Tope / reductor de velocidad (SP-41)
+  tope: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="4" transform="rotate(45 50 50)" fill="#FFD600" stroke="#333" stroke-width="2"/>
+    <path d="M 25 65 Q 50 30 75 65" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+
+  // Semáforo adelante (SP-37)
+  semaforoAdelante: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="4" transform="rotate(45 50 50)" fill="#FFD600" stroke="#333" stroke-width="2"/>
+    <rect x="40" y="22" width="20" height="52" rx="3" fill="#333"/>
+    <circle cx="50" cy="32" r="6" fill="#CE1126"/>
+    <circle cx="50" cy="48" r="6" fill="#FFD600" stroke="#333" stroke-width="1"/>
+    <circle cx="50" cy="64" r="6" fill="#2e7d32"/>
+  </svg>`,
+
+  // Glorieta / rotonda (SR-41)
+  glorieta: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="#1565c0" stroke="white" stroke-width="3"/>
+    <circle cx="50" cy="50" r="18" fill="none" stroke="white" stroke-width="5"/>
+    <polygon points="50,28 44,38 56,38" fill="white"/>
+    <polygon points="30,55 36,45 25,46" fill="white"/>
+    <polygon points="70,55 64,45 75,46" fill="white"/>
+  </svg>`,
+
+  // Doble sentido (SR-14)
+  dobleSentido: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="6" fill="white" stroke="#CE1126" stroke-width="5"/>
+    <polygon points="38,25 30,40 46,40" fill="#333"/>
+    <rect x="35" y="40" width="6" height="30" fill="#333"/>
+    <polygon points="62,75 54,60 70,60" fill="#333"/>
+    <rect x="59" y="30" width="6" height="30" fill="#333"/>
+  </svg>`,
+
+  // Gasolinera — informativa verde (SIS-11)
+  gasolinera: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="5" y="5" width="90" height="90" rx="8" fill="#006847" stroke="white" stroke-width="3"/>
+    <rect x="28" y="25" width="28" height="45" rx="3" fill="white"/>
+    <rect x="32" y="30" width="20" height="15" fill="#006847"/>
+    <path d="M 60 30 L 68 30 L 68 55 Q 68 62 62 62 L 60 62" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="66" cy="35" r="4" fill="white"/>
+  </svg>`,
+
+  // Hospital — informativa azul (SIS-17)
+  hospital: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="5" y="5" width="90" height="90" rx="8" fill="#1565c0" stroke="white" stroke-width="3"/>
+    <rect x="42" y="25" width="16" height="50" rx="2" fill="white"/>
+    <rect x="25" y="42" width="50" height="16" rx="2" fill="white"/>
+  </svg>`,
+
+  // Estacionamiento (SIS-8)
+  estacionamiento: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="5" y="5" width="90" height="90" rx="8" fill="#1565c0" stroke="white" stroke-width="3"/>
+    <text x="50" y="68" text-anchor="middle" font-size="50" font-weight="bold" fill="white" font-family="sans-serif">P</text>
+  </svg>`,
+
+  // Camino sinuoso preventiva (SP-10)
+  caminoSinuoso: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="4" transform="rotate(45 50 50)" fill="#FFD600" stroke="#333" stroke-width="2"/>
+    <path d="M 40 70 Q 30 55 45 48 Q 60 40 50 30 Q 42 22 55 20" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+
+  // Vuelta a la derecha prohibida (SR-23)
+  noVueltaDer: () => `<svg class="signal-svg" width="80" height="80" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="white" stroke="#CE1126" stroke-width="6"/>
+    <path d="M 35 70 L 35 45 Q 35 30 50 30 L 60 30 L 55 22 M 60 30 L 55 38" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="18" y1="18" x2="82" y2="82" stroke="#CE1126" stroke-width="6"/>
+  </svg>`,
+};
+
+
+// ================================================================
+// QUESTION BANK
+// ================================================================
+const questions = {
+
+  // ==================== EXAMEN DE MANEJO (20) ====================
+  examen: [
+    {
+      q: "¿Cuál es la distancia mínima de seguimiento recomendada entre vehículos en condiciones normales?",
+      opts: ["1 segundo", "2 segundos (regla de los 2 segundos)", "5 segundos", "No hay distancia mínima"],
+      correct: 1,
+      explain: "La regla de los 2 segundos es la referencia estándar para mantener una distancia segura con el vehículo de adelante en condiciones normales. En lluvia o mala visibilidad, debe aumentarse."
+    },
+    {
+      q: "Al acercarte a un cruce donde el semáforo cambia a amarillo, ¿qué debes hacer?",
+      opts: ["Acelerar para cruzar antes de que cambie a rojo", "Detenerte de forma segura si es posible", "Tocar el claxon y seguir adelante", "Cambiar de carril rápidamente"],
+      correct: 1,
+      explain: "La luz amarilla indica precaución y que debes detenerte de forma segura. Solo debes continuar si frenar representaría un peligro mayor por estar demasiado cerca del cruce."
+    },
+    {
+      q: "¿Qué debes hacer primero si presencias un accidente automovilístico?",
+      opts: ["Mover a los heridos inmediatamente", "Asegurar la escena y llamar al número de emergencias 911", "Intentar reparar los vehículos", "Seguir tu camino sin detenerte"],
+      correct: 1,
+      explain: "Lo primero es garantizar la seguridad de la escena (encender intermitentes, colocar triángulos) y llamar al 911. No se debe mover a los heridos a menos que haya riesgo inminente."
+    },
+    {
+      q: "¿Cuál es el límite máximo de alcohol en sangre permitido para conducir en México?",
+      opts: ["0.8 g/L", "0.4 g/L", "0.0 g/L — Tolerancia cero", "1.0 g/L"],
+      correct: 1,
+      explain: "En la mayoría de los estados de México, incluido Chiapas, el límite es de 0.4 g/L de alcohol en sangre. Superar este límite constituye una infracción grave."
+    },
+    {
+      q: "Al conducir bajo lluvia intensa, ¿qué medida de seguridad es prioritaria?",
+      opts: ["Encender las luces altas", "Reducir la velocidad y aumentar la distancia de seguimiento", "Conducir pegado al vehículo de adelante para ver mejor", "Apagar las luces para no deslumbrar"],
+      correct: 1,
+      explain: "Con lluvia se reduce la visibilidad y la adherencia de los neumáticos. Debes reducir velocidad, aumentar distancia de seguimiento y usar luces bajas (no altas, que generan reflejo)."
+    },
+    {
+      q: "¿Cuándo es obligatorio el uso del cinturón de seguridad?",
+      opts: ["Solo en carretera", "Solo el conductor debe usarlo", "Todos los ocupantes, en todo momento", "Solo cuando hay retén policial"],
+      correct: 2,
+      explain: "El cinturón de seguridad es obligatorio para TODOS los ocupantes del vehículo en todo momento, tanto en zona urbana como en carretera. Es la medida de seguridad más efectiva."
+    },
+    {
+      q: "¿Qué indica el testigo (luz) del tablero con forma de batería encendido?",
+      opts: ["El motor está sobrecalentado", "Falla en el sistema de carga eléctrica del vehículo", "Bajo nivel de combustible", "Falla en los frenos"],
+      correct: 1,
+      explain: "El indicador de batería señala un problema en el sistema de carga (alternador o batería). El vehículo puede quedarse sin energía eléctrica si no se atiende."
+    },
+    {
+      q: "¿Quién tiene la preferencia de paso en una intersección sin semáforo ni señalamiento?",
+      opts: ["El vehículo que viene por la izquierda", "El vehículo que viene por la derecha", "El vehículo más grande", "El que llegó primero sin importar dirección"],
+      correct: 1,
+      explain: "En México, cuando dos vehículos llegan simultáneamente a un cruce sin señalizar, tiene preferencia el que viene por la derecha."
+    },
+    {
+      q: "¿A qué distancia mínima de una curva o intersección está prohibido rebasar?",
+      opts: ["50 metros", "100 metros", "200 metros", "No hay restricción"],
+      correct: 2,
+      explain: "Está prohibido rebasar en curvas, intersecciones, puentes, túneles y zonas de visibilidad reducida. La distancia mínima recomendada es de 200 metros antes y después."
+    },
+    {
+      q: "Si se poncha (desinfla) un neumático mientras conduces a alta velocidad, ¿qué debes hacer?",
+      opts: ["Frenar bruscamente", "Soltar el acelerador gradualmente, sujetar firme el volante y orillarte", "Acelerar más para compensar", "Girar el volante rápidamente al lado contrario"],
+      correct: 1,
+      explain: "Al poncharse un neumático, suelta el acelerador gradualmente, sujeta firme el volante para mantener el control, y dirígete lentamente al acotamiento. Nunca frenes bruscamente."
+    },
+    {
+      q: "¿Cada cuánto tiempo se recomienda revisar la presión de los neumáticos?",
+      opts: ["Una vez al año", "Cada semana o antes de un viaje largo", "Solo cuando se ve desinflado", "Cada 50,000 km"],
+      correct: 1,
+      explain: "Se recomienda verificar la presión de los neumáticos al menos cada semana y siempre antes de un viaje largo. Los neumáticos deben revisarse en frío."
+    },
+    {
+      q: "¿Qué documentos debe portar obligatoriamente el conductor al manejar?",
+      opts: ["Solo la licencia de conducir", "Licencia vigente, tarjeta de circulación y póliza de seguro", "Solo la credencial de elector", "Licencia y comprobante de domicilio"],
+      correct: 1,
+      explain: "Todo conductor debe portar: licencia de conducir vigente, tarjeta de circulación del vehículo y póliza de seguro de responsabilidad civil vigente."
+    },
+    {
+      q: "Los niños menores de 12 años deben viajar:",
+      opts: ["En el asiento delantero con cinturón", "En el asiento trasero con sistema de retención infantil adecuado", "En el regazo de un adulto", "Donde haya espacio disponible"],
+      correct: 1,
+      explain: "Los menores de 12 años o que midan menos de 1.45 m deben ir en el asiento trasero con un sistema de retención infantil (silla o booster) apropiado para su edad y peso."
+    },
+    {
+      q: "¿Cuál es la principal causa de accidentes de tránsito en México?",
+      opts: ["Fallas mecánicas", "Condiciones climáticas", "Errores humanos (distracción, exceso de velocidad, alcohol)", "Mal estado de las carreteras"],
+      correct: 2,
+      explain: "Más del 90% de los accidentes viales son causados por factores humanos: distracción al volante, exceso de velocidad, conducir bajo el efecto del alcohol o drogas, y no respetar señalamientos."
+    },
+    {
+      q: "¿Qué debes hacer al escuchar la sirena de un vehículo de emergencia (ambulancia, bomberos)?",
+      opts: ["Detenerte en el lugar exacto donde estás", "Reducir velocidad y orillarte a la derecha para darle paso", "Acelerar para alejarte", "Seguirlo de cerca para aprovechar el camino libre"],
+      correct: 1,
+      explain: "Al escuchar una sirena de emergencia, debes reducir velocidad, encender tus direccionales y orillarte a la derecha lo más posible para permitir el paso del vehículo de emergencia."
+    },
+    {
+      q: "¿Qué es el punto ciego del vehículo?",
+      opts: ["La zona que no se puede ver a través de los espejos retrovisores", "El área trasera del vehículo", "La parte delantera del cofre", "El tablero del vehículo"],
+      correct: 0,
+      explain: "Los puntos ciegos son las zonas alrededor del vehículo que no son visibles a través de los espejos retrovisores ni del parabrisas. Antes de cambiar de carril, debes girar brevemente la cabeza para verificar."
+    },
+    {
+      q: "Al conducir de noche en una carretera sin alumbrado, ¿qué luces debes utilizar?",
+      opts: ["Solo las luces de posición (cuartos)", "Luces altas, cambiando a bajas al acercarte a otro vehículo", "Las luces intermitentes (direccionales)", "No es necesario encender luces si hay luna llena"],
+      correct: 1,
+      explain: "De noche en carretera sin alumbrado usa luces altas para ver a mayor distancia. Cambiarlas a bajas cuando se acerque un vehículo de frente (a 200 m) o al seguir a otro vehículo, para no deslumbrar."
+    },
+    {
+      q: "¿Qué es el efecto de aquaplaning (hidroplaneo)?",
+      opts: ["Cuando el motor se apaga por agua", "Cuando los neumáticos pierden contacto con el pavimento por una capa de agua", "Cuando el parabrisas se empaña", "Cuando el vehículo patina en hielo"],
+      correct: 1,
+      explain: "El hidroplaneo ocurre cuando una capa de agua se interpone entre los neumáticos y el pavimento, haciendo que el vehículo pierda tracción y dirección. Para evitarlo: reduce velocidad y mantén neumáticos en buen estado."
+    },
+    {
+      q: "¿Cuál es la forma correcta de tomar el volante?",
+      opts: ["Con una sola mano en la parte superior", "Con ambas manos en posición de las 9 y 3 del reloj (o 10 y 2)", "Con ambas manos en la parte inferior", "No importa la posición de las manos"],
+      correct: 1,
+      explain: "La posición correcta es con ambas manos en las posiciones 9-3 o 10-2 del reloj. Esto proporciona el máximo control del vehículo y permite maniobras de emergencia."
+    },
+    {
+      q: "¿Está permitido usar el teléfono celular mientras se conduce?",
+      opts: ["Sí, siempre y cuando sea en manos libres", "Sí, solo para llamadas breves", "No, está prohibido manipular el celular mientras se conduce", "Solo en semáforo en rojo"],
+      correct: 2,
+      explain: "La Ley General de Movilidad prohíbe el uso de dispositivos electrónicos de comunicación mientras se conduce, ya que es una de las principales causas de distracción al volante."
+    },
+  ],
+
+  // ==================== SIMBOLOGÍA VIAL (20) ====================
+  simbologia: [
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "alto",
+      opts: ["Ceda el paso", "Alto — Detención total obligatoria", "Precaución", "Paso preferente"],
+      correct: 1,
+      explain: "La señal de ALTO (SR-6) es un octágono rojo con texto blanco. Indica detención total obligatoria. El conductor debe parar completamente y verificar que no vengan otros vehículos antes de continuar."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "ceda",
+      opts: ["Alto total", "Ceda el paso a los vehículos que circulan por la vía preferente", "Zona de peligro", "Fin de la vía"],
+      correct: 1,
+      explain: "La señal de CEDA EL PASO (SR-7) es un triángulo invertido con borde rojo. Indica que debes reducir velocidad y ceder el paso a los vehículos que circulan por la vía con derecho preferente."
+    },
+    {
+      q: "¿Qué indica una señal circular con borde rojo y el número 60 al centro?",
+      signal: "velocidad",
+      signalArg: 60,
+      opts: ["Velocidad mínima 60 km/h", "Velocidad máxima permitida: 60 km/h", "Distancia al próximo pueblo: 60 km", "Ruta número 60"],
+      correct: 1,
+      explain: "La señal de Límite de Velocidad (SR-9) es circular con borde rojo y fondo blanco. Indica la velocidad máxima permitida en ese tramo. Exceder este límite constituye una infracción."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "noEstacionar",
+      opts: ["Estacionamiento permitido", "Prohibido estacionarse", "Zona de carga y descarga", "Estacionamiento exclusivo"],
+      correct: 1,
+      explain: "La señal de No Estacionarse (SR-22) es circular con borde rojo, fondo blanco y una diagonal. Indica que está prohibido estacionar el vehículo en esa zona."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "unSentido",
+      opts: ["Calle cerrada", "Un solo sentido de circulación (hacia la derecha)", "Desvío obligatorio", "Salida de emergencia"],
+      correct: 1,
+      explain: "La señal de Un Sentido (SR-37) es rectangular negra con flecha blanca. Indica que la circulación solo está permitida en la dirección que señala la flecha."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "noEntry",
+      opts: ["Estacionamiento disponible", "Prohibido el paso (circulación en sentido contrario)", "Zona militar", "Descanso obligatorio"],
+      correct: 1,
+      explain: "La señal de Prohibido el Paso (SR-26) es un círculo rojo con una franja horizontal blanca. Indica que no se puede circular en esa dirección, generalmente porque la calle es de un sentido contrario."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "noRebasar",
+      opts: ["Carril de alta velocidad", "Prohibido rebasar (adelantar)", "Estrechamiento de la vía", "Doble circulación"],
+      correct: 1,
+      explain: "La señal de No Rebasar (SR-18A2) prohíbe adelantar a otros vehículos. Se coloca en zonas de visibilidad reducida, curvas, puentes y tramos peligrosos."
+    },
+    {
+      q: "¿Qué indica una señal con forma de rombo amarillo y una curva dibujada?",
+      signal: "curvaPeligrosa",
+      opts: ["Camino recto adelante", "Curva peligrosa adelante — Reducir velocidad", "Zona de derrumbes", "Intersección próxima"],
+      correct: 1,
+      explain: "Las señales preventivas en forma de rombo amarillo advierten sobre peligros adelante. Una curva dibujada indica curva peligrosa; debes reducir velocidad antes de llegar a ella."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "crucePeatones",
+      opts: ["Zona deportiva", "Cruce de peatones adelante — Precaución", "Hospital cercano", "Zona de juegos infantiles"],
+      correct: 1,
+      explain: "La señal de Cruce de Peatones (SP-32) es preventiva (rombo amarillo). Advierte que hay un cruce peatonal adelante y debes reducir velocidad y estar atento."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "zonaEscolar",
+      opts: ["Zona de construcción", "Zona escolar — Extremar precauciones, reducir velocidad", "Cruce de ganado", "Área recreativa"],
+      correct: 1,
+      explain: "La señal de Zona Escolar (SP-33) se coloca cerca de escuelas. Advierte la presencia de niños y obliga a reducir la velocidad. Generalmente el límite es de 20-30 km/h."
+    },
+    {
+      q: "¿Qué indica la siguiente señal preventiva?",
+      signal: "tope",
+      opts: ["Pendiente pronunciada", "Tope (reductor de velocidad) adelante", "Puente angosto", "Desnivel en el camino"],
+      correct: 1,
+      explain: "La señal de Tope (SP-41) advierte sobre un reductor de velocidad adelante. Debes reducir la velocidad considerablemente para evitar daños a tu vehículo y pasar de forma segura."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "semaforoAdelante",
+      opts: ["Estación de policía adelante", "Semáforo adelante — Prepárate para detenerte", "Torre de comunicaciones", "Estación de tren"],
+      correct: 1,
+      explain: "La señal de Semáforo Adelante (SP-37) advierte que se aproxima un cruce con semáforo. Debes prepararte para reducir velocidad y posiblemente detenerte."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "cinturon",
+      opts: ["Asientos reclinables", "Uso obligatorio del cinturón de seguridad", "Zona de descanso", "Personas con discapacidad"],
+      correct: 1,
+      explain: "La señal de Cinturón Obligatorio (SR-34) es circular azul. Indica que todos los ocupantes del vehículo deben usar el cinturón de seguridad. Es una señal regulatoria de obligación."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "glorieta",
+      opts: ["Estacionamiento circular", "Glorieta (rotonda) — Cede el paso a quien circula dentro", "Prohibido dar vuelta", "Zona de retorno"],
+      correct: 1,
+      explain: "La señal de Glorieta (SR-41) indica una rotonda adelante. Los vehículos que ya circulan dentro de la glorieta tienen preferencia de paso; debes cederles el paso al incorporarte."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "noUTurn",
+      opts: ["Vuelta en U permitida", "Retorno adelante", "Prohibido dar vuelta en U (retorno)", "Calle sin salida"],
+      correct: 2,
+      explain: "La señal de Prohibido vuelta en U (SR-25) indica que no se puede dar vuelta de retorno en ese punto. Realizarla puede causar un accidente y constituye una infracción."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "dobleSentido",
+      opts: ["Calle de un sentido", "Doble sentido de circulación — Precaución", "Prohibido cambiar de carril", "Incorporación de carriles"],
+      correct: 1,
+      explain: "La señal de Doble Sentido (SR-14) advierte que la vía tiene circulación en ambos sentidos. Debes conducir con precaución y mantenerte en tu carril."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "gasolinera",
+      opts: ["Taller mecánico", "Gasolinera (estación de servicio) próxima", "Fábrica adelante", "Zona industrial"],
+      correct: 1,
+      explain: "La señal de Gasolinera (SIS-11) es informativa de servicios con fondo verde. Indica que hay una estación de servicio (gasolinera) próxima. Las señales informativas de servicios orientan sobre servicios disponibles."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "hospital",
+      opts: ["Cruz Roja", "Hospital o clínica cercana", "Farmacia", "Iglesia"],
+      correct: 1,
+      explain: "La señal de Hospital (SIS-17) es informativa con fondo azul y una cruz blanca. Indica la proximidad de un hospital o servicio médico de emergencia."
+    },
+    {
+      q: "¿Qué indica la siguiente señal?",
+      signal: "estacionamiento",
+      opts: ["Parada de autobús", "Estacionamiento público disponible", "Parada prohibida", "Plaza de cobro (peaje)"],
+      correct: 1,
+      explain: "La señal de Estacionamiento (SIS-8) es informativa con fondo azul y la letra P. Indica que hay un estacionamiento público disponible en la zona."
+    },
+    {
+      q: "Las señales preventivas en México generalmente tienen forma de:",
+      opts: ["Círculo rojo", "Rombo con fondo amarillo", "Octágono rojo", "Rectángulo azul"],
+      correct: 1,
+      explain: "Las señales preventivas en México son de forma romboidal (diamante) con fondo amarillo y símbolos negros. Advierten sobre condiciones peligrosas adelante en el camino."
+    },
+  ],
+
+  // ==================== LEY DE MOVILIDAD (20) ====================
+  ley: [
+    {
+      q: "Según la Ley General de Movilidad y Seguridad Vial, ¿cuál es la jerarquía de movilidad (de mayor a menor prioridad)?",
+      opts: [
+        "Vehículos motorizados > Ciclistas > Peatones",
+        "Peatones > Ciclistas > Transporte público > Transporte de carga > Vehículos particulares",
+        "Transporte público > Peatones > Ciclistas > Vehículos",
+        "Todos tienen la misma prioridad"
+      ],
+      correct: 1,
+      explain: "El Art. 6 de la LGMSV establece la jerarquía de movilidad: 1) Peatones (especial atención a personas con discapacidad y adultos mayores), 2) Ciclistas, 3) Usuarios de transporte público, 4) Transporte de carga, 5) Vehículos motorizados particulares."
+    },
+    {
+      q: "¿Qué establece la ley sobre el uso del teléfono celular al conducir?",
+      opts: [
+        "Está permitido si se usa con una mano",
+        "Solo se permite en manos libres",
+        "Está prohibido sujetar y operar teléfonos u otros dispositivos electrónicos mientras se conduce",
+        "Solo está prohibido en zonas escolares"
+      ],
+      correct: 2,
+      explain: "La LGMSV prohíbe expresamente sujetar y operar teléfonos celulares, dispositivos de comunicación u otros objetos que generen distracción mientras se conduce un vehículo."
+    },
+    {
+      q: "¿Cuál es el límite de velocidad máximo en zonas urbanas según la normativa aplicable?",
+      opts: ["60 km/h", "50 km/h", "80 km/h", "40 km/h"],
+      correct: 0,
+      explain: "En zonas urbanas el límite general es de 60 km/h en vías primarias, aunque puede variar: 20-30 km/h en zonas escolares y residenciales, 40 km/h en calles secundarias, y debe respetarse el señalamiento específico de cada vía."
+    },
+    {
+      q: "Según la ley, ¿quién es responsable de que los menores de edad usen sistemas de retención infantil?",
+      opts: ["El menor de edad", "El conductor del vehículo", "Solo los padres biológicos", "La escuela"],
+      correct: 1,
+      explain: "La LGMSV establece que es responsabilidad del conductor asegurarse de que los menores de edad viajen con el sistema de retención infantil adecuado a su edad, peso y talla, y en el asiento trasero."
+    },
+    {
+      q: "¿Qué derecho tienen los peatones según la Ley de Movilidad?",
+      opts: [
+        "Cruzar por cualquier parte de la vía en todo momento",
+        "Preferencia de paso en cruces peatonales y esquinas, incluso sin semáforo",
+        "Caminar por el carril de vehículos",
+        "Detener el tráfico en cualquier punto"
+      ],
+      correct: 1,
+      explain: "La ley otorga a los peatones preferencia de paso en cruces peatonales, intersecciones y esquinas, incluso donde no haya semáforo. Los conductores deben ceder el paso a los peatones que estén cruzando."
+    },
+    {
+      q: "¿Qué obligación tiene el conductor en relación con los ciclistas?",
+      opts: [
+        "Ninguna, los ciclistas deben adaptarse al tráfico vehicular",
+        "Respetar una distancia lateral mínima de 1.5 metros al rebasar a un ciclista",
+        "Solo respetarlos si van por ciclovía",
+        "Tocar el claxon para advertirles"
+      ],
+      correct: 1,
+      explain: "La ley establece que al rebasar a un ciclista, el conductor debe mantener una distancia lateral mínima de 1.5 metros. Los ciclistas tienen derecho a circular por cualquier vía (excepto autopistas)."
+    },
+    {
+      q: "¿Qué tipo de licencia se requiere para conducir un automóvil particular en Chiapas?",
+      opts: [
+        "Licencia tipo A (automovilista)",
+        "Licencia tipo B (motociclista)",
+        "Licencia tipo C (transporte público)",
+        "Licencia tipo E (especial)"
+      ],
+      correct: 0,
+      explain: "Para conducir un automóvil particular se requiere la licencia tipo A (automovilista). La tipo B es para motocicletas, la tipo C para transporte público de pasajeros, y la tipo D para transporte de carga."
+    },
+    {
+      q: "Según la ley, ¿en qué caso se puede retirar (inmovilizar) un vehículo?",
+      opts: [
+        "Solo si el conductor es menor de edad",
+        "Cuando el conductor no porte licencia vigente, el vehículo no tenga placas, o esté estacionado en lugar prohibido",
+        "Solo en caso de accidente",
+        "Nunca se puede retirar un vehículo"
+      ],
+      correct: 1,
+      explain: "Las causas de inmovilización o retiro incluyen: conductor sin licencia vigente, vehículo sin placas o tarjeta de circulación, estacionamiento en lugares prohibidos, o investigación por accidente de tránsito."
+    },
+    {
+      q: "¿Cuál es la edad mínima para obtener una licencia de conducir en Chiapas?",
+      opts: ["15 años", "16 años", "18 años", "21 años"],
+      correct: 2,
+      explain: "La edad mínima para obtener una licencia de conducir de automóvil en el estado de Chiapas es de 18 años cumplidos. Algunas entidades permiten licencias de menor de edad (16-17) con restricciones y autorización de los padres."
+    },
+    {
+      q: "La Ley General de Movilidad y Seguridad Vial tiene como principio fundamental:",
+      opts: [
+        "Priorizar la velocidad del tránsito vehicular",
+        "Proteger la vida y la integridad física de las personas, bajo el enfoque de sistemas seguros",
+        "Construir más carreteras y autopistas",
+        "Incrementar el número de vehículos en circulación"
+      ],
+      correct: 1,
+      explain: "El Art. 4 de la LGMSV establece que el objetivo principal es proteger la vida y la integridad física de las personas en sus desplazamientos, bajo un enfoque de sistemas seguros y visión cero (cero muertes por hechos de tránsito)."
+    },
+    {
+      q: "¿Qué es la 'Visión Cero' que promueve la ley?",
+      opts: [
+        "Cero vehículos contaminantes para 2030",
+        "La meta de que ninguna persona pierda la vida o sufra lesiones graves por hechos de tránsito",
+        "Cero semáforos en zonas rurales",
+        "Cero impuestos sobre vehículos"
+      ],
+      correct: 1,
+      explain: "La 'Visión Cero' es un enfoque de política pública que establece como meta inaceptable que las personas mueran o sufran lesiones graves por hechos de tránsito. Implica diseñar sistemas viales que protejan la vida." 
+    },
+    {
+      q: "¿Cuál es la sanción por conducir bajo los efectos del alcohol si causas un accidente con lesiones?",
+      opts: [
+        "Solo una multa económica",
+        "Arresto administrativo de 12 horas",
+        "Es un delito que puede implicar la cancelación de la licencia, multas graves y responsabilidad penal",
+        "Solo se retiene el vehículo"
+      ],
+      correct: 2,
+      explain: "Conducir bajo influencia del alcohol que resulte en un accidente con lesiones es un delito. Las consecuencias incluyen: cancelación de la licencia, multas significativas, retención del vehículo y responsabilidad penal con posible prisión."
+    },
+    {
+      q: "¿Qué obligación establece la ley respecto al seguro de responsabilidad civil?",
+      opts: [
+        "Es opcional",
+        "Solo es obligatorio en carretera federal",
+        "Todo vehículo debe contar con un seguro de responsabilidad civil por daños a terceros vigente",
+        "Solo para vehículos nuevos"
+      ],
+      correct: 2,
+      explain: "La LGMSV establece como obligatorio que todo vehículo que circule por vías públicas cuente con un seguro de responsabilidad civil que cubra daños a terceros en su persona y bienes."
+    },
+    {
+      q: "Según la ley, ¿qué debe hacer el conductor involucrado en un accidente de tránsito?",
+      opts: [
+        "Huir del lugar para evitar problemas",
+        "Detenerse, prestar auxilio, proteger la escena, llamar a emergencias y proporcionar sus datos",
+        "Solo intercambiar teléfonos y retirarse",
+        "Esperar 24 horas antes de reportar"
+      ],
+      correct: 1,
+      explain: "La ley obliga al conductor involucrado en un accidente a: detenerse inmediatamente, prestar auxilio a los heridos, proteger la escena, llamar al 911, y proporcionar sus datos. Huir del lugar es un delito."
+    },
+    {
+      q: "¿Qué establece la ley sobre la movilidad de personas con discapacidad?",
+      opts: [
+        "No se menciona en la ley",
+        "Las autoridades deben garantizar condiciones de accesibilidad universal en la infraestructura vial",
+        "Solo aplica en edificios públicos",
+        "Es responsabilidad exclusiva de las personas con discapacidad"
+      ],
+      correct: 1,
+      explain: "La LGMSV establece que las autoridades deben garantizar la accesibilidad universal en toda la infraestructura vial: rampas, cruces accesibles, semáforos sonoros, y prioridad de paso para personas con discapacidad."
+    },
+    {
+      q: "¿En qué caso un agente de tránsito puede solicitar la prueba de alcoholimetría?",
+      opts: [
+        "Solo si hay un accidente",
+        "En operativos de alcoholimetría o cuando existan indicios de que el conductor está bajo los efectos del alcohol",
+        "Solo con orden judicial",
+        "Nunca, es violación a derechos humanos"
+      ],
+      correct: 1,
+      explain: "Los agentes de tránsito pueden aplicar pruebas de alcoholimetría en operativos establecidos o cuando existan indicios razonables de que el conductor conduce bajo efectos del alcohol (aliento, conducción errática, ojos enrojecidos)."
+    },
+    {
+      q: "¿Cuál es el límite de velocidad en zonas escolares según la normativa?",
+      opts: ["40 km/h", "30 km/h", "20 km/h", "50 km/h"],
+      correct: 2,
+      explain: "En zonas escolares el límite de velocidad generalmente es de 20 km/h, y en algunas entidades puede ser hasta 30 km/h. Se debe extremar precaución durante horarios de entrada y salida de estudiantes."
+    },
+    {
+      q: "¿Qué establece la ley sobre los motociclistas y el uso de casco?",
+      opts: [
+        "El casco es opcional",
+        "Solo el conductor debe usar casco",
+        "El conductor y todos los pasajeros deben usar casco certificado en todo momento",
+        "El casco solo es obligatorio en carretera"
+      ],
+      correct: 2,
+      explain: "La ley establece que tanto el conductor como todos los pasajeros de una motocicleta deben portar casco de seguridad certificado y debidamente ajustado durante todo el trayecto."
+    },
+    {
+      q: "¿Qué organismo es responsable de la emisión de licencias de conducir en Chiapas?",
+      opts: [
+        "La Secretaría de Comunicaciones federal",
+        "La Secretaría de Movilidad y Transporte del Estado de Chiapas (SEMOVI)",
+        "El municipio donde vive el solicitante",
+        "Cualquier notaría pública"
+      ],
+      correct: 1,
+      explain: "En Chiapas, la Secretaría de Movilidad y Transporte (SEMOVI) es el organismo estatal responsable de la emisión, renovación y control de licencias de conducir."
+    },
+    {
+      q: "Según la ley, ¿qué se entiende por 'hecho de tránsito' (antes llamado 'accidente')?",
+      opts: [
+        "Cualquier evento que ocurra en una carretera",
+        "Un evento vial en el que interviene al menos un vehículo y que produce daños materiales, lesiones o muerte",
+        "Solo choques entre dos o más vehículos",
+        "Solo eventos con personas fallecidas"
+      ],
+      correct: 1,
+      explain: "La LGMSV define 'hecho de tránsito' como cualquier evento vial que ocurre en la vía pública donde interviene al menos un vehículo y produce daños materiales, lesiones o la muerte de personas. Se evita el término 'accidente' para enfatizar que son prevenibles."
+    },
+  ]
+};
+
+
+// ================================================================
+// QUIZ ENGINE
+// ================================================================
+let currentQuestions = [];
+let currentIndex = 0;
+let answers = []; // { selected: index|null, correct: boolean }
+let lastMode = 'all';
+let timerInterval = null;
+let elapsedSeconds = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startQuiz(mode) {
+  lastMode = mode;
+  currentIndex = 0;
+  answers = [];
+  elapsedSeconds = 0;
+
+  // Build question list
+  let pool = [];
+  if (mode === 'all') {
+    pool = [
+      ...questions.examen.map(q => ({ ...q, cat: 'examen' })),
+      ...questions.simbologia.map(q => ({ ...q, cat: 'simbologia' })),
+      ...questions.ley.map(q => ({ ...q, cat: 'ley' })),
+    ];
+  } else {
+    pool = questions[mode].map(q => ({ ...q, cat: mode }));
+  }
+
+  currentQuestions = shuffle(pool);
+  answers = new Array(currentQuestions.length).fill(null).map(() => ({ selected: null, correct: false }));
+
+  showScreen('quizScreen');
+  startTimer();
+  renderQuestion();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    elapsedSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+  const s = String(elapsedSeconds % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function renderQuestion() {
+  const q = currentQuestions[currentIndex];
+  const ans = answers[currentIndex];
+  const total = currentQuestions.length;
+
+  // Category label
+  const catEl = document.getElementById('catLabel');
+  catEl.className = 'cat-label';
+  if (q.cat === 'examen') { catEl.classList.add('cat-examen'); catEl.textContent = 'Reglas de Tránsito'; }
+  else if (q.cat === 'simbologia') { catEl.classList.add('cat-simbologia'); catEl.textContent = 'Simbología Vial'; }
+  else { catEl.classList.add('cat-ley'); catEl.textContent = 'Ley de Movilidad'; }
+
+  // Counter & progress
+  document.getElementById('counter').textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+  // Question
+  document.getElementById('qNumber').textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+  document.getElementById('qText').textContent = q.q;
+
+  // Signal SVG
+  const signalEl = document.getElementById('qSignal');
+  if (q.signal && SVG[q.signal]) {
+    signalEl.innerHTML = q.signalArg !== undefined ? SVG[q.signal](q.signalArg) : SVG[q.signal]();
+    signalEl.style.display = 'flex';
+  } else {
+    signalEl.innerHTML = '';
+    signalEl.style.display = 'none';
+  }
+
+  // Options
+  const letters = ['A', 'B', 'C', 'D'];
+  const optContainer = document.getElementById('optionsContainer');
+  optContainer.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+
+    if (ans.selected !== null) {
+      // Already answered
+      btn.classList.add('disabled');
+      if (i === q.correct) btn.classList.add('correct');
+      if (i === ans.selected && !ans.correct) btn.classList.add('wrong');
+    } else {
+      btn.onclick = () => selectAnswer(i);
+    }
+
+    optContainer.appendChild(btn);
+  });
+
+  // Explanation
+  const explEl = document.getElementById('explanation');
+  if (ans.selected !== null) {
+    explEl.innerHTML = `<strong>${ans.correct ? '✅ ¡Correcto!' : '❌ Incorrecto.'}</strong> ${q.explain}`;
+    explEl.classList.add('show');
+  } else {
+    explEl.classList.remove('show');
+    explEl.innerHTML = '';
+  }
+
+  // Nav buttons
+  document.getElementById('btnPrev').disabled = currentIndex === 0;
+  document.getElementById('btnNext').textContent = currentIndex === total - 1 ? 'Ver Resultados →' : 'Siguiente →';
+
+  // scroll up within container
+  document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function selectAnswer(i) {
+  const q = currentQuestions[currentIndex];
+  answers[currentIndex] = {
+    selected: i,
+    correct: i === q.correct
+  };
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  // Check if current question is answered
+  if (answers[currentIndex].selected === null) {
+    // Highlight that they need to answer
+    const opts = document.querySelectorAll('.option-btn');
+    opts.forEach(o => {
+      o.style.transition = 'background 0.2s';
+      o.style.background = '#fff3e0';
+      setTimeout(() => { o.style.background = ''; }, 600);
+    });
+    return;
+  }
+
+  if (currentIndex < currentQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function confirmQuit() {
+  if (confirm('¿Seguro que deseas salir? Se perderá tu progreso.')) {
+    clearInterval(timerInterval);
+    showScreen('startScreen');
+  }
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+
+  const total = currentQuestions.length;
+  const correctCount = answers.filter(a => a.correct).length;
+  const wrongCount = total - correctCount;
+  const pct = Math.round((correctCount / total) * 100);
+  const passed = pct >= 70;
+
+  // Score circle
+  const circle = document.getElementById('scoreCircle');
+  circle.className = `score-circle ${passed ? 'pass' : 'fail'}`;
+  document.getElementById('scorePercent').textContent = `${pct}%`;
+
+  // Title & message
+  document.getElementById('resultTitle').textContent = passed ? '¡Buen trabajo!' : 'Necesitas más práctica';
+  document.getElementById('resultMsg').textContent = passed
+    ? `Aprobaste con ${pct}% de aciertos. ¡Sigue así!`
+    : `Obtuviste ${pct}%. Se requiere al menos 70% para aprobar. ¡Inténtalo de nuevo!`;
+
+  // Stats
+  document.getElementById('statCorrect').textContent = correctCount;
+  document.getElementById('statWrong').textContent = wrongCount;
+  document.getElementById('statTotal').textContent = total;
+
+  // Breakdown by category
+  const breakdownEl = document.getElementById('breakdown');
+  breakdownEl.innerHTML = '<h3>Desglose por categoría</h3>';
+
+  const cats = { examen: 'Reglas de Tránsito', simbologia: 'Simbología Vial', ley: 'Ley de Movilidad' };
+  const catColors = { examen: '#006847', simbologia: '#1565c0', ley: '#CE1126' };
+
+  Object.keys(cats).forEach(cat => {
+    const catQs = currentQuestions.map((q, i) => ({ q, ans: answers[i] })).filter(x => x.q.cat === cat);
+    if (catQs.length === 0) return;
+    const catCorrect = catQs.filter(x => x.ans.correct).length;
+    const catPct = Math.round((catCorrect / catQs.length) * 100);
+
+    breakdownEl.innerHTML += `
+      <div class="breakdown-row">
+        <span class="br-label">${cats[cat]}</span>
+        <div class="br-bar"><div class="br-fill" style="width: ${catPct}%; background: ${catColors[cat]}"></div></div>
+        <span class="br-pct">${catCorrect}/${catQs.length}</span>
+      </div>`;
+  });
+
+  // Review
+  const reviewEl = document.getElementById('reviewSection');
+  reviewEl.innerHTML = '<h3>📋 Revisión de respuestas</h3>';
+
+  currentQuestions.forEach((q, i) => {
+    const ans = answers[i];
+    const letters = ['A', 'B', 'C', 'D'];
+    const isCorrect = ans.correct;
+    const selectedLetter = ans.selected !== null ? letters[ans.selected] : '—';
+    const correctLetter = letters[q.correct];
+
+    let answerHtml = '';
+    if (isCorrect) {
+      answerHtml = `Tu respuesta: <span class="ri-correct-text">${selectedLetter}) ${q.opts[ans.selected]}</span> ✅`;
+    } else {
+      answerHtml = `Tu respuesta: <span class="ri-wrong-text">${selectedLetter}) ${ans.selected !== null ? q.opts[ans.selected] : 'Sin respuesta'}</span> ❌<br>Correcta: <span class="ri-correct-text">${correctLetter}) ${q.opts[q.correct]}</span>`;
+    }
+
+    reviewEl.innerHTML += `
+      <div class="review-item ${isCorrect ? 'ri-correct' : 'ri-wrong'}">
+        <div class="ri-q">${i + 1}. ${q.q}</div>
+        <div class="ri-answer">${answerHtml}</div>
+      </div>`;
+  });
+
+  showScreen('resultsScreen');
+}
+</script>
+
+</body>
+</html>
